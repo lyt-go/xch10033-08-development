@@ -159,6 +159,18 @@ export const MODULES: ModuleMeta[] = [
     metrics: ["评审总数", "已通过方案", "需修改方案"],
   },
   {
+    key: "chapter_revision",
+    name: "章节退改联",
+    entity: "章节退改联",
+    desc: "技术评审分章节退改后，修复方案编制人回到原审批点逐处补证，评审员按稳定章节标识逐处复核。",
+    fields: ["退改联编号", "关联评审", "关联方案", "原意见摘要", "原章节位置", "新版章节", "待补证部分", "已通过部分", "当前状态", "开立日期", "备注说明"],
+    statuses: ["补证中", "已关闭"],
+    actions: ["开立退改联", "关闭退改联"],
+    hold: null,
+    actionTargets: {"开立退改联": "补证中", "关闭退改联": "已关闭"},
+    metrics: ["退改联总数", "补证中", "已关闭"],
+  },
+  {
     key: "enterprise_super",
     name: "企业监管",
     entity: "监管档案",

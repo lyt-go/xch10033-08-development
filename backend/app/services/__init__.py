@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from app.services.base import BaseModuleService
+from app.services.chapter_revision import ChapterRevisionService
 from app.services.plot_register import PlotRegisterService
 from app.services.sample_point import SamplePointService
 from app.services.sample_dispatch import SampleDispatchService
@@ -35,6 +36,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "groundwater_test": GroundwaterTestService(),
     "agriculture_safe": AgricultureSafeService(),
     "tech_review": TechReviewService(),
+    "chapter_revision": ChapterRevisionService(),
     "enterprise_super": EnterpriseSuperService(),
     "public_disclose": PublicDiscloseService(),
     "data_summary": DataSummaryService(),

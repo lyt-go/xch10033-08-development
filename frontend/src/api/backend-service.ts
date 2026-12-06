@@ -68,3 +68,77 @@ export async function loadOverview(): Promise<OverviewResult> {
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
 }
+
+// ========== 章节退改联专属接口 ==========
+
+export type SectionInput = {
+  section_key: string
+  section_name: string
+  history_evidence?: string
+}
+
+export type ActionEnvelope = {
+  ok: boolean
+  message: string
+  entry?: EntryRow
+}
+
+async function postJson(path: string, payload: unknown): Promise<ActionEnvelope> {
+  const response = await request(path, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  return (await response.json()) as ActionEnvelope
+}
+
+export function issueRevisionTicket(payload: {
+  关联评审: string
+  关联方案: string
+  原意见摘要: string
+  原章节位置: string
+  sections: SectionInput[]
+  开立日期?: string
+  备注说明?: string
+}): Promise<ActionEnvelope> {
+  return postJson('/api/chapter-revision/tickets', payload)
+}
+
+export function supplementSection(
+  ticketId: number,
+  payload: { section_key: string; evidence: string; submitter?: string },
+): Promise<ActionEnvelope> {
+  return postJson(`/api/chapter-revision/tickets/${ticketId}/supplement`, payload)
+}
+
+export function reviewSections(
+  ticketId: number,
+  payload: { section_keys: string[]; passed: boolean; reviewer?: string; comment?: string; scope?: string },
+): Promise<ActionEnvelope> {
+  return postJson(`/api/chapter-revision/tickets/${ticketId}/review`, payload)
+}
+
+export function closeRevisionTicket(
+  ticketId: number,
+  payload: { closer?: string; comment?: string },
+): Promise<ActionEnvelope> {
+  return postJson(`/api/chapter-revision/tickets/${ticketId}/close`, payload)
+}
+
+export type PlanScope = {
+  plan_ref: string
+  ticket_count: number
+  approved_sections: Array<Record<string, unknown>>
+  pending_sections: Array<Record<string, unknown>>
+  material_permits: Array<Record<string, unknown>>
+  plan_approvable: boolean
+  blocking_reason: string
+  closed: boolean
+}
+
+export async function fetchPlanScope(planRef: string): Promise<PlanScope> {
+  const response = await request(
+    `/api/chapter-revision/plan-scope?plan_ref=${encodeURIComponent(planRef)}`,
+  )
+  if (!response.ok) throw new Error('核准范围读取失败')
+  return (await response.json()) as PlanScope
+}

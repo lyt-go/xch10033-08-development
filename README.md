@@ -16,9 +16,12 @@
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
 │   ├── app/routers/resource.py  通用查询/导出/登记/动作接口
+│   ├── app/routers/chapter_revision.py  章节退改联分章节补证/复核/关闭/核准范围接口
 │   ├── app/services/<key>.py    每个模块独立领域逻辑
 │   ├── app/services/base.py     共享服务骨架
 │   └── app/store.py          内存数据仓库与示例数据
+├── scripts/
+│   └── verify_chapter_revision.py  章节退改联端到端场景验证（44 项检查）
 ├── .gitignore
 └── docker-compose.yml
 ```
@@ -63,6 +66,7 @@ npm run dev
 | 地下水检测 | `groundwater_test` | 地下水数据 | 关联监测井、检测项目、检出值 |
 | 农用地安全 | `agriculture_safe` | 安全利用 | 关联地块、农作物、超标元素 |
 | 技术评审 | `tech_review` | 评审档案 | 评审项目、评审专家、评审意见 |
+| 章节退改联 | `chapter_revision` | 章节退改联 | 关联评审、关联方案、原章节位置、拆分章节部分 |
 | 企业监管 | `enterprise_super` | 监管档案 | 企业名称、所属行业、监管地块 |
 | 信息公开 | `public_disclose` | 公开档案 | 公开事项、公开内容、公开渠道 |
 | 数据汇总 | `data_summary` | 汇总报表 | 汇总范围、时间周期、详查地块 |
@@ -75,3 +79,30 @@ npm run dev
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 章节退改联（分章节退改）
+
+技术评审按章节提出修改后，编制人回到当次申请逐处补证，不再整份退回。旧章节在新稿拆成
+多个独立部分时（如旧第4节拆为墙体隔离 `SEC-WALL`、排水隔离 `SEC-DRAIN`），每个部分持有
+稳定的 `section_key`，规则如下：
+
+- 一条原退改意见只开立一张退改联（按「关联评审+关联方案」幂等），回传或多次补件复用原联，不产生第二件待办；
+- 退改联留存原章节位置与历史证据快照，补证按轮次追加，不覆盖历史；
+- 复核严格按 `section_key` 逐处进行，相似章节名称不会自动确认；同一次复核可同时覆盖多个部分；
+- 已复核通过的部分保持生效，可提前进入现场备料；`GET /api/chapter-revision/plan-scope?plan_ref=REMEDY-003`
+  返回原方案号下实际核准的工作范围与有依据的备料许可；
+- 任一必须复核的部分未通过，退改联不得最终关闭、修复方案「提交审批」被闸门拦截；
+- 原退改意见只有一项最终关闭结果，重复关闭被拒绝；完整审批只结一次。
+
+专属接口（通用 `/api/chapter_revision` 列表/详情/导出仍可用）：
+
+| 接口 | 说明 |
+| --- | --- |
+| `POST /api/chapter-revision/tickets` | 开立退改联（携带拆分章节与历史证据） |
+| `POST /api/chapter-revision/tickets/{id}/supplement` | 某章节部分补证 |
+| `POST /api/chapter-revision/tickets/{id}/review` | 按标识逐处复核（可一次覆盖多部分） |
+| `POST /api/chapter-revision/tickets/{id}/close` | 最终关闭（仅一次） |
+| `GET /api/chapter-revision/plan-scope` | 按原方案号查实际核准范围/备料许可 |
+| `GET /api/chapter-revision/todos` | 退改待办（同条意见仅一件） |
+
+验证：`backend/.venv/bin/python -I scripts/verify_chapter_revision.py`（使用独立临时数据库）。

@@ -642,4 +642,48 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
             "培训日期": "", "备注说明": "修复工程结束后开展"
         },
     ],
+
+    # ========== 章节退改联（技术评审分章节退改；旧第4节拆为两个独立隔离部分） ==========
+    "chapter_revision": [
+        {
+            "id": 1, "status": "补证中", "pending": True, "abnormal": False,
+            "退改联编号": "RCR-001",
+            "关联评审": "TECH-002", "关联方案": "REMEDY-003",
+            "原意见摘要": "第4节隔离措施论证不充分，须补充墙体与排水隔离的有效性证据",
+            "原章节位置": "旧版第4节 隔离措施",
+            "新版章节": "墙体隔离(SEC-WALL)、排水隔离(SEC-DRAIN)",
+            "开立日期": "2026-09-08", "当前状态": "补证中",
+            "待补证部分": "墙体隔离(SEC-WALL)、排水隔离(SEC-DRAIN)",
+            "已通过部分": "", "备注说明": "旧第4节在新稿拆为两节，共同回应同一条原隔离意见",
+            "closure": None,
+            "sections": [
+                {
+                    "section_key": "SEC-WALL", "section_name": "墙体隔离",
+                    "origin_section": "旧版第4节 隔离措施",
+                    "origin_opinion": "第4节隔离措施论证不充分，须补充墙体与排水隔离的有效性证据",
+                    "state": "待补证", "round": 0,
+                    "history_evidence": [
+                        {"round": 0, "kind": "历史证据",
+                         "content": "旧版第4节仅文字描述竖向阻隔墙，未提供渗透系数与墙体完整性检测报告"}
+                    ],
+                    "supplements": [], "reviews": [], "approved_scope": None,
+                },
+                {
+                    "section_key": "SEC-DRAIN", "section_name": "排水隔离",
+                    "origin_section": "旧版第4节 隔离措施",
+                    "origin_opinion": "第4节隔离措施论证不充分，须补充墙体与排水隔离的有效性证据",
+                    "state": "待补证", "round": 0,
+                    "history_evidence": [
+                        {"round": 0, "kind": "历史证据",
+                         "content": "旧版第4节排水隔离缺少截洪沟设计流量核算与下游监测井衔接说明"}
+                    ],
+                    "supplements": [], "reviews": [], "approved_scope": None,
+                },
+            ],
+            "events": [
+                {"event": "开立退改联",
+                 "detail": "依据 TECH-002 开立，原章节位置：旧版第4节 隔离措施"}
+            ],
+        },
+    ],
 }

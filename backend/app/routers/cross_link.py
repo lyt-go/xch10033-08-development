@@ -133,8 +133,7 @@ def cross_link_dashboard():
     all_trainings = store.rows("training_record")
 
     return {
-        "chains": {
-            "survey_chain": {
+        "chains": {            "survey_chain": {
                 "name": "详查链路",
                 "desc": "地块登记 → 采样布点 → 样品流转 → 检测结果 → 风险分级",
                 "modules": ["plot_register", "sample_point", "sample_dispatch", "detect_result", "risk_grade"],
@@ -197,7 +196,7 @@ def cross_link_dashboard():
             },
         },
         "overall": {
-            "total_modules": 18,
+            "total_modules": len(store.module_names()),
             "plot_count": len(all_plots),
             "high_risk_total": sum(1 for r in all_risks if r.get("风险等级") == "高风险"),
             "medium_risk_total": sum(1 for r in all_risks if r.get("风险等级") == "中风险"),
